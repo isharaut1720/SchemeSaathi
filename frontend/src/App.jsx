@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-const API = "http://localhost:5000/api";
+const API = "https://schemesaathi-mh3t.onrender.com/api";
 
 const demoSchemes = [
   {
@@ -1784,7 +1784,11 @@ function App() {
             </div>
 
             <div className="india-illustration">
-              <div className="india-circle">🇮🇳</div>
+              <img
+              src="/india-flag.png"
+              alt="Indian National Flag"
+              className="india-flag"
+              />
 
               <div className="india-caption">
                 One platform.
