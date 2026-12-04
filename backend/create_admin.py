@@ -1,3 +1,8 @@
+from dotenv import load_dotenv
+
+# Load MySQL settings from backend/.env
+load_dotenv()
+
 from werkzeug.security import generate_password_hash
 from database import init_db, create_admin, get_admin_by_username
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-const API = "https://schemesaathi-mh3t.onrender.com/api";
+const API = `${import.meta.env.VITE_API_URL}/api`;
 
 const demoSchemes = [
   {
