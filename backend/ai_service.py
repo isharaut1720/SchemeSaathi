@@ -83,7 +83,7 @@ USER QUESTION:
 
         client = genai.Client(api_key=api_key)
 
-        model = "gemini-flash-lite-latest"
+        model = "gemini-3.5-flash-lite"
 
         # Retry temporary server errors
         max_attempts = 3
