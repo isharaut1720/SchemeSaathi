@@ -423,16 +423,7 @@ function App() {
   }, [schemes]);
 
   // Government levels
-  const levels = useMemo(() => {
-    return [
-      "All",
-      ...new Set(
-        schemes.map(
-          (scheme) => scheme.level_name || "Not specified"
-        )
-      )
-    ];
-  }, [schemes]);
+  const levels = ["All", "Central", "State"];
 
   // Search and filter schemes
   const filteredSchemes = useMemo(() => {
@@ -462,9 +453,15 @@ function App() {
         category === "All" ||
         (scheme.category || "Other") === category;
 
+      const schemeLevel = (scheme.level_name || "").trim().toLowerCase();
+      
       const matchesLevel =
         level === "All" ||
-        (scheme.level_name || "Not specified") === level;
+        (level === "Central" && schemeLevel.includes("central")) ||
+        (level === "State" &&
+          schemeLevel !== "" &&
+          schemeLevel !== "not specified" &&
+          !schemeLevel.includes("central"));
 
       return (
         matchesSearch &&
@@ -1673,7 +1670,7 @@ function App() {
 
   // Admin Dashboard Page
   if (page === "admin") {
-    return <AdminDashboard />;
+    return AdminDashboard();
   }
 
   // Main Website
