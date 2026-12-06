@@ -21,13 +21,20 @@ SEED = [
 def _connect():
     if os.getenv("DB_TYPE", "sqlite").lower() == "mysql":
         import mysql.connector
+
+        ca_path = BASE / "certs" / "tidb-ca.pem"
+
         return mysql.connector.connect(
-            host=os.getenv("MYSQL_HOST", "localhost"),
-            port=int(os.getenv("MYSQL_PORT", "3306")),
-            user=os.getenv("MYSQL_USER", "root"),
-            password=os.getenv("MYSQL_PASSWORD", ""),
-            database=os.getenv("MYSQL_DATABASE", "government_assistant")
+            host=os.getenv("MYSQL_HOST"),
+            port=int(os.getenv("MYSQL_PORT", "4000")),
+            user=os.getenv("MYSQL_USER"),
+            password=os.getenv("MYSQL_PASSWORD"),
+            database=os.getenv("MYSQL_DATABASE"),
+            ssl_ca=str(ca_path),
+            ssl_verify_cert=True,
+            ssl_verify_identity=True
         )
+
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
@@ -91,22 +98,96 @@ def init_db():
     conn.close()
 
 def list_schemes(query=""):
+    import re
+
     conn = _connect()
     cur = conn.cursor(dictionary=True) if _is_mysql() else conn.cursor()
-    if query.strip():
-        like = f"%{query.strip()}%"
-        if _is_mysql():
-            cur.execute("""SELECT * FROM schemes WHERE name LIKE %s OR category LIKE %s OR
-                description LIKE %s OR level_name LIKE %s ORDER BY name""", (like, like, like, like))
-        else:
-            cur.execute("""SELECT * FROM schemes WHERE name LIKE ? OR category LIKE ? OR
-                description LIKE ? OR level_name LIKE ? ORDER BY name""", (like, like, like, like))
-    else:
+
+    query = str(query or "").strip().lower()
+
+    if not query:
         cur.execute("SELECT * FROM schemes ORDER BY name")
+    else:
+        # Map common English and Bengali words to scheme categories.
+        category_keywords = {
+            "Education": [
+                "student", "students", "education", "scholarship",
+                "school", "college", "university", "শিক্ষার্থী",
+                "ছাত্র", "ছাত্রী", "ছাত্রছাত্রী", "শিক্ষা",
+                "বৃত্তি", "পড়াশোনা"
+            ],
+            "Agriculture": [
+                "farmer", "farmers", "agriculture", "farming",
+                "কৃষক", "কৃষকদের", "কৃষি", "চাষি", "চাষ"
+            ],
+            "Women and welfare": [
+                "woman", "women", "female", "ujjwala",
+                "মহিলা", "নারী", "মহিলাদের", "নারীদের"
+            ]
+        }
+
+        matched_categories = []
+
+        for category, keywords in category_keywords.items():
+            if any(keyword in query for keyword in keywords):
+                matched_categories.append(category)
+
+        # Search using meaningful English words.
+        stop_words = {
+            "what", "which", "are", "is", "the", "for",
+            "in", "of", "to", "and", "or", "can",
+            "tell", "me", "about", "available", "government",
+            "schemes", "scheme", "please", "show", "find",
+            "list", "india", "related"
+        }
+
+        words = [
+            word for word in re.findall(r"[a-zA-Z0-9]+", query)
+            if len(word) >= 3 and word not in stop_words
+        ]
+
+        placeholder = "%s" if _is_mysql() else "?"
+
+        conditions = []
+        params = []
+
+        for word in words:
+            like = f"%{word}%"
+
+            conditions.append(
+                f"(name LIKE {placeholder} OR "
+                f"category LIKE {placeholder} OR "
+                f"description LIKE {placeholder} OR "
+                f"level_name LIKE {placeholder} OR "
+                f"eligibility LIKE {placeholder})"
+            )
+
+            params.extend([like] * 5)
+
+        for category in matched_categories:
+            conditions.append(f"category = {placeholder}")
+            params.append(category)
+
+        if conditions:
+            sql = f"""
+                SELECT * FROM schemes
+                WHERE {" OR ".join(conditions)}
+                ORDER BY name
+            """
+            cur.execute(sql, tuple(params))
+        else:
+            cur.execute("SELECT * FROM schemes ORDER BY name")
+
     rows = cur.fetchall()
-    result = [dict(row) if not _is_mysql() else row for row in rows]
+
+    result = [
+        dict(row) if not _is_mysql() else row
+        for row in rows
+    ]
+
     cur.close()
     conn.close()
+
     return result
 
 def add_scheme(data):
