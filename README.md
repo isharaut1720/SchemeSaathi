@@ -1,98 +1,152 @@
-# SchemeSaathi — AI-Powered Government Scheme Assistant
+# SchemeSaathi – AI-Powered Government Scheme Assistant 🇮🇳
 
-An educational full-stack prototype that helps users explore public scheme information through a React interface and a Flask API connected to Google Gemini.
+SchemeSaathi is an AI-powered web application designed to help citizens discover and understand Indian government schemes through an interactive chatbot.
 
-## Features
+It simplifies access to information about government welfare programmes, scholarships and financial assistance by providing scheme details, eligibility information and official application links.
 
-- Search a starter directory of government programmes.
-- Ask questions through a Gemini-powered assistant.
-- Upload selectable-text PDF documents; extracted text is searchable by a lightweight local retrieval function.
-- Basic profile-to-scheme discovery (not official eligibility determination).
-- English, Hindi and Bengali response-language selection.
-- SQLite works by default; optional MySQL configuration is included.
-- Admin upload endpoint for local development.
+🌐 **Live Demo:** https://schemesaathi-isharaut-2026.vercel.app/
 
-## Important limitations
+💻 **GitHub Repository:** https://github.com/isharaut1720/SchemeSaathi
 
-This is an independent student prototype, not a government website and not an official eligibility checker. Starter scheme entries are deliberately broad and must be checked against current official scheme guidelines. Do not rely on it for deadlines, benefit amounts or legal eligibility without verifying the official source. The simple retrieval implementation is a starter RAG-style pipeline, not a production vector-embedding implementation. Scanned PDFs need OCR. Add authentication, authorization, rate limiting, validation, audit logging and secure hosting before any public deployment.
+## 🎯 Problem Statement
 
-## Requirements
+Many citizens are unaware of government schemes and scholarships available to them. Finding relevant information across multiple government portals can be time-consuming and confusing.
 
-- Python 3.10+
-- Node.js 18+
-- A Gemini API key from https://aistudio.google.com/
-- Optional: MySQL Server
+SchemeSaathi aims to make this information easier to discover through a centralised platform with AI-powered assistance.
 
-## 1. Backend setup (Windows PowerShell)
+## ✨ Key Features
 
-```powershell
-cd backend
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
-```
+- **AI Chatbot:** Ask questions about government schemes using natural language.
+- **Multilingual Support:** Interact in English, Hindi and Bengali.
+- **Scheme Directory:** Browse available government schemes.
+- **Search and Filters:** Find schemes by name, category and government level.
+- **Scheme Information:** View descriptions, eligibility details, benefits and official links.
+- **Admin Dashboard:** Manage scheme information.
+- **Scheme Management:** Add and delete schemes.
+- **PDF Knowledge Base:** Upload PDF documents for scheme-related information.
+- **Admin Authentication:** Secure administrator login.
 
-Open `backend/.env` and paste your Gemini API key after `GEMINI_API_KEY=`. Keep the key private.
+## 🛠️ Technology Stack
 
-Run the backend:
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend development |
+| Vite | Frontend build tool |
+| Python | Backend development |
+| Flask | REST API |
+| Google Gemini API | AI chatbot |
+| MySQL / TiDB Cloud | Database |
+| HTML5 & CSS3 | UI development |
+| JavaScript | Frontend functionality |
+| Git & GitHub | Version control |
+| Vercel | Frontend deployment |
+| Render | Backend deployment |
 
-```powershell
-python app.py
-```
+## 🏗️ System Architecture
 
-Backend URL: http://127.0.0.1:5000  
-Health check: http://127.0.0.1:5000/api/health
+The application follows a frontend-backend architecture.
 
-### macOS/Linux activation
+1. Users interact with the React frontend.
+2. The frontend communicates with the Flask backend through REST APIs.
+3. The backend retrieves scheme information from the MySQL-compatible database.
+4. Google Gemini API generates AI-powered responses.
+5. The backend returns the information to the frontend for display.
+
+## 🌐 Deployment
+
+- **Frontend:** Vercel
+- **Backend:** Render
+- **Database:** TiDB Cloud
+
+## 🚀 Local Installation
+
+### Prerequisites
+
+- Python
+- Node.js and npm
+- Git
+- Google Gemini API key
+
+### 1. Clone the repository
 
 ```bash
-source venv/bin/activate
+git clone https://github.com/isharaut1720/SchemeSaathi.git
 ```
 
-## 2. Frontend setup
+### 2. Navigate to the project
 
-Open a second terminal from the project root:
+```bash
+cd SchemeSaathi
+```
+
+### 3. Backend setup
+
+```bash
+cd backend
+python -m venv venv
+```
+
+Activate the virtual environment.
+
+Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Configure the backend environment variables in a `.env` file.
+
+### 4. Frontend setup
+
+Open another terminal:
 
 ```bash
 cd frontend
 npm install
+```
+
+Configure the frontend API URL using the appropriate Vite environment variable.
+
+### 5. Run the application
+
+Start the Flask backend and React development server in separate terminals.
+
+Backend:
+
+```bash
+python app.py
+```
+
+Frontend:
+
+```bash
 npm run dev
 ```
 
-Open the local URL shown by Vite, usually http://localhost:5173.
+Open the local frontend URL displayed in the terminal.
 
-## 3. MySQL (optional)
+## 🔮 Future Enhancements
 
-SQLite is the default so the project can run immediately without installing a database server.
+- More comprehensive government scheme coverage.
+- Improved personalised scheme recommendations.
+- Enhanced eligibility checking.
+- Additional Indian language support.
+- Improved document-based AI retrieval.
 
-To use MySQL:
-1. Start MySQL Server.
-2. Run `backend/schema_mysql.sql` in MySQL Workbench or the MySQL command line.
-3. In `backend/.env`, set `DB_TYPE=mysql`.
-4. Fill in `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE`.
-5. Restart Flask.
+## 👩‍💻 Developer
 
-## 4. Add knowledge-base PDFs
+**Isha Raut**
 
-Open Admin tools in the web app and upload a public, official, selectable-text PDF. Or use the API endpoint `POST /api/upload` with multipart field `file`.
+B.Tech – Computer Science and Engineering
 
-Uploaded content is stored locally in the database. The prototype ranks paragraphs by shared query words. Improve this with a vector database and embedding model as a later enhancement.
+Individual AI Project
 
-## 5. Useful API endpoints
+## 📄 License
 
-- `GET /api/health`
-- `GET /api/schemes?q=education`
-- `POST /api/chat` with `{"question":"...","language":"English"}`
-- `POST /api/eligibility` with `{"state":"West Bengal","education":"undergraduate","interest":"education"}`
-- `POST /api/upload` with a PDF multipart upload
-- `POST /api/schemes` with a scheme JSON record
-
-## 6. Before submission
-
-- Verify every scheme against the official source.
-- Add last-verified dates and document version tracking.
-- Add admin authentication before deployment.
-- Test unknown questions and unsupported claims.
-- Never collect Aadhaar, bank credentials or other sensitive information for this prototype.
-- Document limitations honestly in the report.
+This project is available for educational and learning purposes.
